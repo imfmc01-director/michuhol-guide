@@ -672,7 +672,7 @@ function renderFloor(){
     const hop=isHop(seg);
     if(i>0&&a.fk===F.fk&&!(hop&&a.k==='exit'))s+=ring(a.x,a.y,'');
     if(i<R.segs.length-1&&b.fk===F.fk&&!(hop&&b.k==='exit')&&R.moves[i].k!=='out')s+=ring(b.x,b.y,'')}); /* 밖으로 나가는 출입구 동그라미는 생략, 엘리베이터·계단은 유지 */ /* 설명은 오른쪽 안내에. 지도에는 층 이동 말풍선만(아래 bubbleLayout) */
-  let wk='';if(R){/* 한 사람이 이 층의 경로를 순서대로 걸음. 엘리베이터로 떠나면 타면서 사라지고 엘리베이터가 살짝 움직임 */
+  let wk='';if(R&&st.active>=0){/* 걷는 사람은 [시작]을 누른 뒤 단계 안내 때만(시작 전 전체 경로는 선만, 2026-12-03 담당자 요청). 한 사람이 이 층의 경로를 순서대로 걸음. 엘리베이터로 떠나면 타면서 사라지고 엘리베이터가 살짝 움직임 */
     const idx=R.segs.map((sg,i)=>i).filter(i=>N[R.segs[i][0]].fk===F.fk);
     const parts=idx.map(i=>{const sg=R.segs[i],xy=id=>[N[id].x,N[id].y];
       if(sg.length===1&&N[sg[0]].k==='elev'){/* 엘리베이터 앞에서 출발: 통로 쪽에서 몇 걸음 걸어 들어가 탑승 */const e=N[sg[0]],c=N[e.c]||{x:e.x,y:e.y+1};
@@ -806,7 +806,7 @@ function renderCampus(){
     s+=`<polyline points="${pl}" class="rc"/><polyline points="${pl}" class="rl"/>`;
     if(m.e.via!=='bridge'){if(!passBy.has(m.b))s+=ring(P[P.length-1][0],P[P.length-1][1],'')}} /* 나가는 곳(출발지) 동그라미는 그리지 않음, 들어가는 곳만(담당자 요청 2026-12-02) */
   for(const en of C.entrances||[])if(!/^GT:/.test(en.key))s+=`<use href="#i-exit" x="${en.x-15}" y="${en.y-15}" width="30" height="30"/>`;
-  if(R)s+=walker(R.moves.filter(m=>m.k==='out'&&m.e.path).map(m=>m.e.aNode===m.a?m.e.path:m.e.path.slice().reverse()));
+  if(R&&st.active>=0)s+=walker(R.moves.filter(m=>m.k==='out'&&m.e.path).map(m=>m.e.aNode===m.a?m.e.path:m.e.path.slice().reverse()));
   /* 목적지 건물 사진: 건물 이름 위에 작은 원형 사진. 누르면 크게 봄 */
   const ph=destPhoto(),pb=ph&&C.blocks.find(b=>b.id===ph.b);
   if(pb){const k=B3D[pb.id]||B3D._,r=46,h=k.f*FLOOR_H,lx=pb.lp[0],ly=pb.lp[1]-h,VBc=C.viewBox;
