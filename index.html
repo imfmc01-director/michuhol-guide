@@ -267,7 +267,7 @@ svg text{font-family:inherit}
         <button class="tbtn" id="fitBtn" type="button" aria-pressed="false">층 전체 보기</button>
       </div>
     </div>
-    <div class="mapbox"><div class="mapbadge" id="mapbadge"></div><div class="mapwrap" id="wrap"><svg id="fl" role="img" aria-label="층 평면도"></svg></div><div class="pvask steppop" id="stepPop" hidden role="dialog" aria-live="polite" aria-label="길 안내 단계"><div class="sp-n" id="spN"></div><p class="sp-t" id="spT"></p><p class="sp-f" id="spF" hidden></p><button type="button" id="spNext" class="pvgo">다음</button><button type="button" id="spPrev" class="pvagain">이전 단계</button></div><div class="pvask" id="noPath" hidden role="dialog" aria-label="길 안내 불가"><p id="noPathT"></p><button type="button" id="noPathBack" class="pvgo">다른 목적지</button></div><div class="pvask" id="pvAsk" hidden role="dialog" aria-label="안내 시작"><p>안내를 시작할까요?</p><button type="button" id="pvGo" class="pvgo">시작</button><button type="button" id="pvAgain" class="pvagain">경로 다시 보기</button></div><div class="zoomctl" role="group" aria-label="지도 확대·축소"><button type="button" id="zIn" aria-label="지도 확대">+</button><button type="button" id="zOut" aria-label="지도 축소">−</button><button type="button" id="zReset" class="zr" hidden>원래 크기</button></div></div>
+    <div class="mapbox"><div class="mapbadge" id="mapbadge"></div><div class="mapwrap" id="wrap"><svg id="fl" role="img" aria-label="층 평면도"></svg></div><div class="pvask steppop" id="stepPop" hidden role="dialog" aria-live="polite" aria-label="길 안내 단계"><div class="sp-n" id="spN"></div><p class="sp-t" id="spT"></p><p class="sp-f" id="spF" hidden></p><button type="button" id="spNext" class="pvgo">다음</button><button type="button" id="spPrev" class="pvagain">이전 단계</button></div><div class="pvask" id="noPath" hidden role="dialog" aria-label="길 안내 불가"><p id="noPathT"></p><button type="button" id="noPathBack" class="pvgo">다른 목적지</button></div><div class="pvask" id="pvAsk" hidden role="dialog" aria-label="안내 시작"><p>안내를 시작할까요?</p><button type="button" id="pvGo" class="pvgo">시작</button></div><div class="zoomctl" role="group" aria-label="지도 확대·축소"><button type="button" id="zIn" aria-label="지도 확대">+</button><button type="button" id="zOut" aria-label="지도 축소">−</button><button type="button" id="zReset" class="zr" hidden>원래 크기</button></div></div>
     <div class="legend"><span><i class="lg-h"></i>현위치</span><span><i class="lg-d"></i>목적지</span><span><i class="lg-r"></i>경로</span><span>지도의 실을 눌러도 목적지가 됩니다</span></div>
   </section>
   <aside class="steps" id="steps" aria-live="polite"></aside>
@@ -978,11 +978,13 @@ function stepsAfter(){const box=$('#rscroll');if(!box)return;
   S.addEventListener('click',e=>{if(e.target.closest('#apStop'))apStop();else if(e.target.closest('#apPlay'))apStart();else if(e.target.closest('#pvSkip')){PV.on=false;pvAsk(true);apUI()}})}
 $('#spNext').addEventListener('click',()=>{const ss=st.route&&simpleSteps(st.route);if(!ss)return;if(st.active>=ss.length-1)goHome();else setActive(st.active+1)});
 $('#spPrev').addEventListener('click',()=>{if(st.active>0)setActive(st.active-1)});
-$('#pvGo').addEventListener('click',()=>{if(st.pend){pvAsk(false);openMode()}else apStart()}); /* 엘리베이터를 쓸 수 있는 길이면 [시작] 다음에 엘리베이터/계단을 물음 */$('#pvAgain').addEventListener('click',()=>pvStart());
+$('#pvGo').addEventListener('click',()=>{if(st.pend){pvAsk(false);openMode()}else apStart()}); /* 엘리베이터를 쓸 수 있는 길이면 [시작] 다음에 엘리베이터/계단을 물음 */
 function renderAll(){applyHome();$('main.grid').classList.toggle('rt',!!st.route);if(st.fk&&st.fk!=='CAMPUS'&&E.BLD[st.fk.split(':')[0]]&&E.BLD[st.fk.split(':')[0]].entry)st.fk='CAMPUS';renderPanel();renderOv();renderFloor();renderSteps()}
 const modeSheet=$('#modeSheet');
 function openMode(){$('#modeT').textContent=question();$('#modeBtns').innerHTML=modeBtns();modeSheet.hidden=false;setTimeout(()=>modeSheet.querySelector('.box').focus(),0)}
-function after(scroll,noPv){renderAll();if(st.route){if(noPv&&!st.pend)apStart();else pvStart()}else{apStop();pvAsk(false)}if(scroll&&innerWidth<1000)($('.mapbox')).scrollIntoView({behavior:'smooth',block:'start'})}
+/* 전체 경로 미리보기는 없앰(2026-12-03 담당자 요청): 목적지를 고르면 바로 '안내를 시작할까요?' [시작] → 단계별 안내 */
+function askStart(){clearTimeout(AP.t);AP.on=false;PV.on=false;st.active=-1;renderAll();pvAsk(true);stepPopUI()}
+function after(scroll,noPv){renderAll();if(st.route){if(noPv&&!st.pend)apStart();else askStart()}else{apStop();pvAsk(false)}if(scroll&&innerWidth<1000)($('.mapbox')).scrollIntoView({behavior:'smooth',block:'start'})}
 function setMode(m){st.mode=m;ses.set('guide-mode',m);modeSheet.hidden=true;const keep=st.route?st.fk:null;compute();if(keep&&st.route)st.fk=N[startNode()].fk;after(true,true)} /* 고른 뒤에는 미리보기 없이 단계별 안내 */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)});
 
