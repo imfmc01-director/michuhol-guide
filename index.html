@@ -1114,9 +1114,9 @@ function wkGeom(g){let c=wkCache.get(g);if(c)return c;const P=[],gap=[];
   let L=0;const acc=[0];for(let i=1;i<P.length;i++){if(!gap[i])L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);acc.push(L)} /* 구간 사이(건물 안)는 건너뜀 */
   c={P,acc,gap,L,face:P[1][0]<P[0][0]?-1:1};wkCache.set(g,c);return c}
 function wkTick(now){const fl=$('#fl');let pvEnd=0;if(fl){const t=now/1000,vb=fl.viewBox.baseVal,ppu=vb&&vb.width?fl.getBoundingClientRect().width/vb.width:1,k=Math.max(.35,Math.min(2.6,WK_PX/(66*ppu)));
-  for(const g of fl.querySelectorAll('.walker')){const c=wkGeom(g);if(c.L<1)continue;const sp=Math.max(60,Math.min(260,WK_SPEED/ppu/2)),dur=c.L/sp,lift=g.dataset.lift,ex=lift?WK_BOARD+WK_LIFT:0,tt=PV.on?Math.min((now-PV.t0)/1000*PV_SPD,dur+ex):((now-(SP.t0||0))/1000)%(dur+ex+WK_REST); /* 단계가 바뀌면 걷는 사람도 처음부터 */pvEnd=Math.max(pvEnd,(dur+ex)/PV_SPD);
-    let d=reduceMo.matches?0:Math.min(tt*sp,c.L),op=1,sc=1,off=0;
-    if(lift&&!reduceMo.matches&&tt>dur){const b=tt-dur;if(b<WK_BOARD){op=1-b/WK_BOARD;sc=1-.45*b/WK_BOARD}else{op=0;const u=Math.min(1,(b-WK_BOARD)/WK_LIFT);off=WK_LIFT_D*(1-Math.pow(1-u,3))}}
+  for(const g of fl.querySelectorAll('.walker')){const c=wkGeom(g);if(c.L<1)continue;const sp=Math.max(60,Math.min(260,WK_SPEED/ppu/2))*(reduceMo.matches?.7:1),dur=c.L/sp,lift=g.dataset.lift,ex=lift?WK_BOARD+WK_LIFT:0,tt=PV.on?Math.min((now-PV.t0)/1000*PV_SPD,dur+ex):((now-(SP.t0||0))/1000)%(dur+ex+WK_REST); /* 단계가 바뀌면 걷는 사람도 처음부터 */pvEnd=Math.max(pvEnd,(dur+ex)/PV_SPD);
+    let d=Math.min(tt*sp,c.L),op=1,sc=1,off=0; /* 걷는 사람은 길 방향을 알려 주는 필수 정보라 '동작 줄이기'(아이폰 설정)에서도 움직임(조금 느리게). 2026-12-03 아이폰에서 멈춰 보인다는 보고 */
+    if(lift&&tt>dur){const b=tt-dur;if(b<WK_BOARD){op=1-b/WK_BOARD;sc=1-.45*b/WK_BOARD}else{op=0;const u=Math.min(1,(b-WK_BOARD)/WK_LIFT);off=WK_LIFT_D*(1-Math.pow(1-u,3))}}
     if(lift){const ev=fl.querySelector(`[data-pn="${lift}"]`);if(ev)ev.setAttribute('transform',`translate(0,${(-(+g.dataset.dir)*off).toFixed(1)})`)}
     g.style.opacity=op;
     let i=1;while(i<c.acc.length-1&&(c.acc[i]<d||c.gap[i]))i++;const a=c.P[i-1],b=c.P[i],sl=(c.acc[i]-c.acc[i-1])||1,u=(d-c.acc[i-1])/sl;
