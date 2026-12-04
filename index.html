@@ -96,6 +96,11 @@ h1{font-size:clamp(26px,4vw,36px);line-height:1.08;letter-spacing:-.02em;margin:
 .results button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;border-radius:10px;padding:10px 12px;min-height:52px;text-align:left}
 .results button:hover,.results button.on{background:var(--panel)}
 .results span{color:var(--mute);font-size:14px;white-space:nowrap}
+/* 추천 목록 한 줄: 이름 / 위치 / (업무·관련 낱말) — 2026-12-04 업무 키워드 추가 */
+.results .rr{flex-direction:column;align-items:flex-start;gap:2px}.results .rr b{font-size:17px;font-weight:800}
+.results .rr .rp{white-space:normal;font-size:14px}
+.results .wk{display:inline-flex;align-items:baseline;gap:6px;margin-top:3px;white-space:normal;font-size:14px;color:var(--ink);line-height:1.35}
+.results .wk .wt{font-style:normal}.results .wk em{flex:none;font-style:normal;font-size:12px;font-weight:700;color:var(--acc);background:var(--accbg);border-radius:6px;padding:1px 6px}
 .results .none{padding:14px 12px;color:var(--mute);font-size:15px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr)}
 main[hidden],.home[hidden],.hmain[hidden],.hsub[hidden]{display:none}
@@ -533,7 +538,7 @@ const ITEMS=[{label:'가까운 화장실(남)',sub:'가장 가까운 곳',specia
 for(const F of E.FLOORS)for(const r of F.rooms)if(r.node!=null&&r.show&&r.c!=='w')ITEMS.push({label:r.n,sub:`${E.placeName(F.fk)} · ${CAT[r.c]}`,place:E.placeName(F.fk),c:r.c,node:r.node,kw:r.kw||[],desc:r.desc||'',fav:r.fav});
 /* 종합민원실(2026-12-03 담당자 요청): 찾는 사람이 많아 목적지로 추가. 안쪽 창구(신한은행·민원여권과·여권팀)까지가 아니라 종합민원청사 1층 중앙 출입구까지만 안내 */
 {const n=N.findIndex(x=>x.b==='CW'&&x.f===1&&x.poi&&x.poi.t==='exit'&&x.poi.name==='중앙 출입구');
- if(n>=0)ITEMS.push({label:'종합민원실',sub:'종합민원청사 1층 중앙 출입구까지 안내',place:'종합민원청사 1층 중앙 출입구',c:'f',node:n,kw:['종합민원','민원실','민원'],desc:'',arrive:'종합민원실 (종합민원청사 1층 중앙 출입구)'})}
+ if(n>=0)ITEMS.push({label:'종합민원실',sub:'종합민원청사 1층 중앙 출입구까지 안내',place:'종합민원청사 1층 중앙 출입구',c:'f',node:n,kw:['종합민원','종합민원청사','민원실','민원'],desc:'',arrive:'종합민원실 (종합민원청사 1층 중앙 출입구)'})}
 /* 처음 화면 [자주 찾는 곳] 목록(담당자가 정한 순서). 엑셀 이름과 다르면 오른쪽 이름으로 찾음 */
 const FAV=['교통행정과',['노인인력개발센터사무실','노인인력센터사무실'],'민원여권과','세무1과','세무2과','여권팀','구내식당','대회의실','신한은행','종합민원실'];
 
@@ -1009,22 +1014,42 @@ function setMode(m){st.mode=m;ses.set('guide-mode',m);modeSheet.hidden=true;cons
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)});
 
 /* ---------- 검색 ---------- */
+/* 업무 키워드 → 추천 목적지(2026-12-04 담당자 지정). 검색창에 업무 이름 일부만 넣어도(띄어쓰기·순서 무관, 초성 가능) 해당 목적지를 추천.
+   to: 목적지 이름(목록 이름과 같게) · k: 화면에 보이는 업무 이름 · a: 같은 업무를 찾을 때 쓰는 다른 표현(보이지 않음) */
+const WORK=[
+ {to:'종합민원실',k:['여권 신청','여권 수령','주민등록등본','주민등록초본','인감증명서','본인서명사실확인서','가족관계증명서','혼인신고','출생신고','사망신고'],a:{'주민등록등본':['등본'],'주민등록초본':['초본'],'인감증명서':['인감'],'본인서명사실확인서':['본인서명'],'여권 신청':['여권 발급']}},
+ {to:'자동차관리과',k:['자동차 신규·이전·말소 등록','주정차 과태료 체납·압류 문의'],a:{'자동차 신규·이전·말소 등록':['자동차 신규 등록','자동차 이전 등록','자동차 말소 등록','신규 등록','이전 등록','말소 등록'],'주정차 과태료 체납·압류 문의':['주정차 과태료','과태료 체납','과태료 압류']}},
+ {to:'세무1과',k:['지방세 납세증명서(완납증명서)','지방세 세목별 과세증명서','재산세','부동산 취득세','주민세','등록면허세'],a:{'지방세 납세증명서(완납증명서)':['납세증명서','완납증명서'],'지방세 세목별 과세증명서':['과세증명서','세목별 과세증명'],'부동산 취득세':['취득세']}},
+ {to:'세무2과',k:['지방소득세 신고 및 납부','지방세 체납·압류해제 문의'],a:{'지방소득세 신고 및 납부':['지방소득세 신고','지방소득세 납부'],'지방세 체납·압류해제 문의':['지방세 체납','압류해제','압류 해제']}}];
+const wnorm=t=>String(t).replace(/\s및\s/g,' ').replace(/[\s·.,()\-\/]/g,'');
+const WORKIDX=[];for(const w of WORK)for(const k of w.k)WORKIDX.push({to:w.to,k,forms:[k,...((w.a||{})[k]||[])].map(wnorm)});
+/* 입력한 말이 업무 이름에 들어 있는지: 통째로 들어 있거나, 띄어 쓴 낱말이 모두 들어 있으면 맞음. 앞에서부터 맞으면 더 위로 */
+function workHit(raw){const v=wnorm(raw),toks=raw.trim().split(/\s+/).map(wnorm).filter(Boolean),isCho=/^[ㄱ-ㅎ]+$/.test(v);
+  if(v.length<2)return new Map();const best=new Map();
+  for(const w of WORKIDX){let sc=0;
+    for(const f of w.forms){let x=0;
+      if(isCho){if(cho(f).startsWith(v))x=2.2;else if(cho(f).includes(v))x=1.5}
+      else if(f.startsWith(v))x=2.9;else if(f.includes(v))x=2.6;else if(toks.length>1&&toks.every(t=>f.includes(t)))x=2.4;
+      if(x>sc)sc=x}
+    if(sc&&(!best.has(w.to)||best.get(w.to).sc<sc))best.set(w.to,{sc,k:w.k})}
+  return best}
 const q=$('#q'),res=$('#res');let hits=[],sel=-1;
 function search(){
   const v=q.value.trim().replace(/\s/g,'');
   if(!v){res.hidden=true;return}
-  const isCho=/^[ㄱ-ㅎ]+$/.test(v),ns=s=>s.replace(/\s/g,'');
+  const isCho=/^[ㄱ-ㅎ]+$/.test(v),ns=s=>s.replace(/\s/g,''),WH=workHit(q.value);
   hits=ITEMS.map(it=>{const n=ns(it.label);let score=0,why='';
       if(n.startsWith(v))score=4;else if(n.includes(v))score=3;else if(isCho&&cho(n).includes(v))score=2;
       if(!score){const k=it.kw.find(k=>ns(k).includes(v)||(isCho&&cho(ns(k)).includes(v)));if(k){score=2;why=k}}
       if(!score&&!isCho&&v.length>=2&&ns(it.desc).includes(v)){score=1;why='담당 업무'}
-      return {it,score,why}}).filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,8).map(x=>Object.assign({},x.it,{why:x.why}));sel=-1;
+      let work=false;{const wh=WH.get(it.label);if(wh&&wh.sc>score){score=wh.sc;why=wh.k;work=true}}
+      return {it,score,why,work}}).filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,8).map(x=>Object.assign({},x.it,{why:x.why,work:x.work}));sel=-1;
   const raw=q.value.trim();
-  res.innerHTML=hits.length?'<li class="rh">추천 목적지</li>'+hits.map((h,i)=>`<li><button type="button" role="option" data-i="${i}"><b>${hl(h.label,raw)}${h.why?`<small style="display:block;font-weight:400;color:var(--mute);font-size:13px">‘${hl(h.why,raw)}’ 관련</small>`:''}</b><span>${esc(h.sub)}</span></button></li>`).join('')
+  res.innerHTML=hits.length?'<li class="rh">추천 목적지</li>'+hits.map((h,i)=>`<li><button type="button" class="rr" role="option" data-i="${i}"><b>${hl(h.label,raw)}</b><span class="rp">${esc(h.sub)}</span>${h.why?`<span class="wk">${h.why==='담당 업무'?'<em>담당 업무에 있음</em>':`<em>${h.work?'업무':'관련'}</em><i class="wt">${hl(h.why,raw)}</i>`}</span>`:''}</button></li>`).join('')
     :'<li class="none">찾는 곳이 없습니다. 다른 이름으로 검색하거나 정문 옆 경비실에 문의해 주세요.</li>';
   res.hidden=false}
 /* 입력한 글자를 추천 목록에서 강조 */
-function hl(text,v){const t=String(text);if(!v)return esc(t);const i=t.indexOf(v);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+v.length))+'</mark>'+esc(t.slice(i+v.length))}
+function hl(text,v){const t=String(text);if(!v)return esc(t);let i=t.indexOf(v);if(i<0){const m=t.match(new RegExp([...v.replace(/\s/g,'')].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[\\s·]*')));if(m){i=m.index;v=m[0]}}return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+v.length))+'</mark>'+esc(t.slice(i+v.length))}
 function choose(it){const had=!!st.dest;st.dest=it.special?{special:it.special}:{node:it.node,label:it.arrive?it.label:null,arrive:it.arrive||null};navDest(had);st.mode=null; /* 목적지마다 엘리베이터/계단을 다시 물음 */st.browse=false;q.value='';res.hidden=true;compute();after(true)}
 /* ---------- 처음 화면(2026-12-03 담당자 요청으로 간소화): [자주 찾는 곳] · [초성으로 찾기] ---------- */
 const CHO_BASE={'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'},CHO14=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
