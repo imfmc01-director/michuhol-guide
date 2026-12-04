@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .top{background:var(--band);color:#fff;padding:14px max(4vw,16px) 18px;position:relative}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--orange) 0 34%,var(--green) 34% 67%,var(--sky) 67%)} /* 슬로건 세 색 띠 */
 .svc{display:flex;align-items:center;gap:8px;margin:0;font-size:clamp(17px,2.4vw,21px);font-weight:700;letter-spacing:-.02em;line-height:1.2}
-.svc i{display:inline-flex;gap:3px}.svc i b{width:7px;height:7px;border-radius:50%}
+.svc i{display:inline-flex;gap:3px;flex:none}.svc .nw{white-space:nowrap}.svc i b{width:7px;height:7px;border-radius:50%}
 .brand{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 h1{font-size:clamp(26px,4vw,36px);line-height:1.08;letter-spacing:-.02em;margin:0;font-weight:700}
 .sub{color:#a9b3bd;font-size:14px;margin-top:4px}
@@ -228,7 +228,7 @@ svg text{font-family:inherit}
 </head>
 <body>
 <header class="top">
-  <h1 class="svc"><i aria-hidden="true"><b style="background:var(--orange)"></b><b style="background:var(--green)"></b><b style="background:var(--sky)"></b></i>미추홀구청 스마트 길 안내 서비스</h1>
+  <h1 class="svc"><i aria-hidden="true"><b style="background:var(--orange)"></b><b style="background:var(--green)"></b><b style="background:var(--sky)"></b></i><span>미추홀구청 스마트 길 안내 서비스<span class="nw">(M-Navi)</span></span></h1>
   <div class="search">
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="#59636e" stroke-width="2.6"/><path d="M16 16l5 5" stroke="#59636e" stroke-width="2.6" stroke-linecap="round"/></svg>
     <input id="q" type="search" autocomplete="off" placeholder="부서, 시설, 업무로 검색" aria-label="목적지 검색" aria-controls="res">
