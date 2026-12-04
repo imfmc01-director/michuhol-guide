@@ -185,7 +185,7 @@ svg .dtlm{paint-order:stroke;stroke:rgba(255,255,255,.85);stroke-width:4px}
 .rdlbl{fill:#fff!important;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:4px}
 [data-theme=dark] .dtl{filter:brightness(.62) saturate(.8)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .dtl{filter:brightness(.62) saturate(.8)}}
 .nbox{pointer-events:none}.nbox rect{fill:var(--bg);fill-opacity:.92;stroke:var(--ink);stroke-width:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}.nbox.m rect{stroke:var(--mute);stroke-width:1.5}
-.dhalo polygon{fill:#e5322d;stroke:#e5322d;stroke-width:12;stroke-linejoin:round}.dhalo{animation:dblink 1.7s steps(1,end) infinite;pointer-events:none}@keyframes dblink{0%{opacity:1}14.7%{opacity:0}26.5%{opacity:1}41.2%{opacity:0}100%{opacity:0}} /* 깜빡(0.25초)·쉼(0.2초)·깜빡(0.25초) 뒤 1초 쉼 */@media (prefers-reduced-motion:reduce){.dhalo{animation:none}}
+.dhalo polygon{fill:#e5322d;stroke:#e5322d;stroke-width:12;stroke-linejoin:round}.dhalo{pointer-events:none} /* 깜빡임은 스크립트(wkTick)로 — CSS 애니메이션이 멈춘 아이폰 대응(2026-12-04) */@keyframes dblink{0%{opacity:1}14.7%{opacity:0}26.5%{opacity:1}41.2%{opacity:0}100%{opacity:0}} /* 깜빡(0.25초)·쉼(0.2초)·깜빡(0.25초) 뒤 1초 쉼 */@media (prefers-reduced-motion:reduce){.dhalo{animation:none}}
 .dc{pointer-events:none}.dc-tb{fill:#c9a27a;stroke:#8a6a4a;stroke-width:2}.dc-ch{fill:#7f8a96}.dc-cnt{fill:#d9dee3;stroke:#8a939c;stroke-width:2}.dc-well{fill:#b9c2ca;stroke:#8a939c;stroke-width:1}.dc-rail{stroke:#8a939c;stroke-width:3;stroke-dasharray:2 6;stroke-linecap:round}.dc-t{fill:#3b4650!important;font-weight:800}
 .steppop{max-width:min(92%,400px)}@media(orientation:landscape) and (max-height:519px){main.grid.rt .pvask{left:auto;right:10px;bottom:10px;transform:none;width:min(340px,42%);max-width:none}} /* 휴대폰 가로: 안내 창은 지도 오른쪽 */.sp-n{font-size:13px;font-weight:800;color:var(--orange-t);margin-bottom:2px}.steppop .sp-t{margin:0 0 10px;font-size:17px;font-weight:800;line-height:1.4;word-break:keep-all}.pvagain[hidden]{display:none}
 .sp-hint{color:var(--mute);font-size:14px;margin:10px 0}
@@ -597,11 +597,13 @@ const pill=(txt,y,fill,ink,x)=>{const hw=txt.length*10+16;let dx=0;if(x!=null){i
 const here=(x,y)=>`<g transform="translate(${x},${y})"><circle r="32" fill="var(--here)" opacity=".18"/><circle r="17" fill="var(--here)" stroke="#fff" stroke-width="6"/>${pill('현위치',-48,'var(--here)','#fff',x)}</g>`;
 const pin=(x,y)=>`<g transform="translate(${x},${y})"><path d="M0 0C-6-14-22-24-22-42A22 22 0 1 1 22-42C22-24 6-14 0 0Z" fill="var(--route)" stroke="#fff" stroke-width="4"/><rect x="-7" y="-49" width="14" height="14" fill="#fff" transform="rotate(45 0 -42)"/>${pill('목적지',-86,'var(--route)','#fff',x)}</g>`;
 const ring=(x,y,txt,below)=>`<g transform="translate(${x},${y})"><circle r="34" fill="none" stroke="var(--route)" stroke-width="6"/>${txt?pill(txt,below?58:-58,'var(--ink)','var(--bg)',x):''}</g>`;
-/* 걷는 사람(경로 진행 방향으로 이동). 발끝이 (0,0), 오른쪽을 봄. 팔·다리는 SMIL로 흔듦. 2026-12-02 */
-const SWING=(a,cx,cy,d)=>`<animateTransform attributeName="transform" type="rotate" values="${a} ${cx} ${cy};${-a} ${cx} ${cy};${a} ${cx} ${cy}" dur="${d}s" repeatCount="indefinite"/>`;
+/* 걷는 사람(경로 진행 방향으로 이동). 발끝이 (0,0), 오른쪽을 봄.
+   팔·다리 흔들기는 SMIL 대신 스크립트(wkTick)로(2026-12-04: 일부 아이폰에서 SMIL·CSS 애니메이션이 멈춰 팔다리가 몸통과 겹쳐 안 보이던 문제).
+   기본 자세를 벌린 각도로 그려 두어, 움직임이 멈춰도 팔·다리는 보임 */
+const SWING=(a,cx,cy)=>` class="lb" data-a="${a}" data-c="${cx} ${cy}" transform="rotate(${a} ${cx} ${cy})"`;
 const FIG=`<circle cx="3" cy="-47" r="9"/><line x1="0" y1="-37" x2="0" y2="-18"/>`+
-  `<line x1="0" y1="-33" x2="0" y2="-19">${SWING(32,0,-33,.7)}</line><line x1="0" y1="-33" x2="0" y2="-19">${SWING(-32,0,-33,.7)}</line>`+
-  `<line x1="0" y1="-18" x2="0" y2="0">${SWING(28,0,-18,.7)}</line><line x1="0" y1="-18" x2="0" y2="0">${SWING(-28,0,-18,.7)}</line>`;
+  `<line x1="0" y1="-33" x2="0" y2="-19"${SWING(32,0,-33)}/><line x1="0" y1="-33" x2="0" y2="-19"${SWING(-32,0,-33)}/>`+
+  `<line x1="0" y1="-18" x2="0" y2="0"${SWING(28,0,-18)}/><line x1="0" y1="-18" x2="0" y2="0"${SWING(-28,0,-18)}/>`;
 const walker=(Ps,lift)=>{Ps=Ps.filter(P=>P.length>1);if(!Ps.length)return '';const P0=Ps[0][0];return `<g class="walker"${lift?` data-lift="${lift.id}" data-dir="${lift.dir}"`:''} data-pts="${Ps.map(P=>P.map(p=>p[0]+','+p[1]).join(' ')).join('|')}" transform="translate(${P0[0]},${P0[1]})"><g class="wk-f"><g class="wk-h">${FIG}</g><g class="wk-b">${FIG}</g></g></g>`};
 function moveLabel(m,arrive){const A=N[m.a],B=N[m.b];
   if(m.k==='out'&&m.e.via==='bridge')return arrive?'구름다리로 옴':'구름다리로';
@@ -1121,8 +1123,11 @@ function wkTick(now){const fl=$('#fl');let pvEnd=0;if(fl){const t=now/1000,vb=fl
     g.style.opacity=op;
     let i=1;while(i<c.acc.length-1&&(c.acc[i]<d||c.gap[i]))i++;const a=c.P[i-1],b=c.P[i],sl=(c.acc[i]-c.acc[i-1])||1,u=(d-c.acc[i-1])/sl;
     const dx=b[0]-a[0];if(Math.abs(dx)>2)c.face=dx<0?-1:1;
-    g.setAttribute('transform',`translate(${(a[0]+dx*u).toFixed(1)},${(a[1]+(b[1]-a[1])*u).toFixed(1)})`);g.firstChild.setAttribute('transform',`scale(${(c.face*k*sc).toFixed(3)},${(k*sc).toFixed(3)})`)}
-  if(reduceMo.matches&&fl.pauseAnimations)fl.pauseAnimations()}
+    g.setAttribute('transform',`translate(${(a[0]+dx*u).toFixed(1)},${(a[1]+(b[1]-a[1])*u).toFixed(1)})`);g.firstChild.setAttribute('transform',`scale(${(c.face*k*sc).toFixed(3)},${(k*sc).toFixed(3)})`);
+    /* 팔·다리 흔들기(0.7초 주기). 걷는 중일 때만, '동작 줄이기'면 벌린 자세로 고정 */
+    if(op>0&&!reduceMo.matches){const w=d<c.L?Math.cos(now/1000*Math.PI*2/.7):1;for(const l of g.querySelectorAll('.lb'))l.setAttribute('transform',`rotate(${(l.dataset.a*w).toFixed(1)} ${l.dataset.c})`)}}
+  /* 목적지 건물 빨간 테두리: 깜빡(0.25초)·쉼(0.2초)·깜빡(0.25초)·쉼(1초) */
+  {const ph=(now/1000)%1.7,on=ph<.25||(ph>=.45&&ph<.7);for(const h of fl.querySelectorAll('.dhalo'))h.style.opacity=on?1:0}}
   if(PV.on){const el=(now-PV.t0)/1000;if(el>(reduceMo.matches?1.8:Math.max(1.2,pvEnd+0.35)))pvNext()} /* 이 지도 구간을 다 걸으면 다음 지도로 */
   if(st.route||PV.on)requestAnimationFrame(wkTick);else WK.on=false} /* 경로가 없으면 멈춤(배터리, 2026-12-03 모바일 점검 ②) */
 var WK={on:false};function wkKick(){if(!WK)return;if(!WK.on&&(st.route||PV.on)){WK.on=true;requestAnimationFrame(wkTick)}}
